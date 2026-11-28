@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Armenian Learn — карточки слов</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+  <style>
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 260px;
+      text-align: center;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+    .flip-inner.flipped { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      box-sizing: border-box;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+    .flip-front { background: #f3f4f6; }
+    .flip-back { background: #eff6ff; transform: rotateY(180deg); }
+  </style>
+</head>
+<body class="bg-base-200 min-h-screen flex flex-col items-center pt-8 px-4">
+  <div class="max-w-md w-full">
+    <header class="mb-6 text-center">
+      <h1 class="text-3xl font-bold text-base-content">Armenian Learn</h1>
+      <p class="text-base-content/70">Изучай армянские слова без входа</p>
+    </header>
+
+    <div class="mb-6">
+      <div class="flex justify-between mb-2 text-sm font-semibold">
+        <span>Прогресс</span>
+        <span id="progressText">Выучено <span id="learnedCount">0</span> из <span id="totalCount">0</span></span>
+      </div>
+      <progress id="progressBar" class="progress progress-primary w-full" value="0" max="100"></progress>
+    </div>
+
+    <div class="mb-8">
+      <div class="flip-inner" id="flipInner" onclick="toggleFlip()">
+        <div class="flip-face flip-front" id="cardFront">
+          <span class="text-xs uppercase tracking-wider text-base-content/60 mb-2">Армянское слово</span>
+          <span id="wordArm" class="text-6xl font-bold text-base-content">Բարև</span>
+        </div>
+        <div class="flip-face flip-back" id="cardBack">
+          <span class="text-xs uppercase tracking-wider text-base-content/60 mb-2">Перевод и транскрипция</span>
+          <span id="wordTr" class="text-2xl font-semibold text-blue-900 mb-1">Barev</span>
+          <span id="wordRu" class="text-3xl font-bold text-base-content">Привет</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex gap-3 mb-8">
+      <button id="btnKnow" class="btn btn-success flex-1" onclick="markKnown()">Знаю</button>
+      <button id="btnLearn" class="btn btn-outline flex-1" onclick="markLearn()">Ещё учу</button>
+    </div>
+
+    <div class="flex justify-end">
+      <button id="btnReset" class="btn btn-error btn-sm" onclick="resetProgress()">Сбросить прогресс</button>
+    </div>
+  </div>
+
+<script>
+const STORAGE_KEY = 'armenian-learn-v1';
+const W = [
+  { arm: 'Բարև', tr: 'Barev', ru: 'Привет' },
+  { arm: 'Շնորհակալություն', tr: 'Shnorhakalutyun', ru: 'Спасибо' },
+  { arm: 'Ես', tr: 'Es', ru: 'Я' },
+  { arm: 'Դու', tr: 'Du', ru: 'Ты' },
+  { arm: 'Մենք', tr: 'Menq', ru: 'Мы' },
+  { arm: 'Մայր', tr: 'Mayr', ru: 'Мать' },
+  { arm: 'Հայր', tr: 'Hayr', ru: 'Отец' },
+  { arm: 'Քար', tr: 'Qar', ru: 'Камень' },
+  { arm: 'Երեխա', tr: 'Yerexa', ru: 'Ребёнок' },
+  { arm: 'Աստված', tr: 'Astvats', ru: 'Бог' },
+  { arm: 'Ասել', tr: 'Asel', ru: 'Сказать' },
+  { arm: 'Սիրել', tr: 'Sirel', ru: 'Любить' },
+  { arm: 'Ջուր', tr: 'Jjur', ru: 'Вода' },
+  { arm: 'Հաց', tr: 'Hats', ru: 'Хлеб' },
+  { arm: 'Կով', tr: 'Kov', ru: 'Корова' },
+  { arm: 'Շուն', tr: 'Shun', ru: 'Собака' },
+  { arm: 'Կատու', tr: 'Katu', ru: 'Кошка' },
+  { arm: 'Տուն', tr: 'Tun', ru: 'Дом' },
+  { arm: 'Գիրք', tr: 'Girk', ru: 'Книга' },
+  { arm: 'Դպրոց', tr: 'Dprots', ru: 'Школа' },
+  { arm: 'Ծաղիկ', tr: 'Tsaghik', ru: 'Цветок' },
+  { arm: 'Ծառ', tr: 'Tsar', ru: 'Дерево' },
+  { arm: 'Արև', tr: 'Arev', ru: 'Солнце' },
+  { arm: 'Լուսին', tr: 'Lusin', ru: 'Луна' },
+  { arm: 'Աստղ', tr: 'Astł', ru: 'Звезда' },
+  { arm: 'Երկինք', tr: 'Yerkink', ru: 'Небо' },
+  { arm: 'Գետ', tr: 'Get', ru: 'Река' },
+  { arm: 'Սար', tr: 'Sar', ru: 'Гора' },
+  { arm: 'Օր', tr: 'Or', ru: 'День' },
+  { arm: 'Գիշեր', tr: 'Gisher', ru: 'Ночь' },
+  { arm: 'Քաղաք', tr: 'Kaṙakʿ', ru: 'Город' }
+];
+
+let current = 0;
+let learned = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+let flipped = false;
+
+const elArm = document.getElementById('wordArm');
+const elTr = document.getElementById('wordTr');
+const elRu = document.getElementById('wordRu');
+const elFlip = document.getElementById('flipInner');
+const elProgress = document.getElementById('progressBar');
+const elLearned = document.getElementById('learnedCount');
+const elTotal = document.getElementById('totalCount');
+const elProgressText = document.getElementById('progressText');
+
+elTotal.textContent = W.length;
+
+function render() {
+  const w = W[current];
+  elArm.textContent = w.arm;
+  elTr.textContent = w.tr;
+  elRu.textContent = w.ru;
+  flipped = false;
+  elFlip.classList.remove('flipped');
+  updateProgress();
+}
+
+function toggleFlip() {
+  flipped = !flipped;
+  elFlip.classList.toggle('flipped', flipped);
+}
+
+function markKnown() {
+  learned.add(current);
+  save();
+  next();
+}
+
+function markLearn() {
+  learned.delete(current);
+  save();
+  next();
+}
+
+function next() {
+  current = (current + 1) % W.length;
+  render();
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([...learned]));
+  updateProgress();
+}
+
+function updateProgress() {
+  const n = learned.size;
+  elLearned.textContent = n;
+  elTotal.textContent = W.length;
+  const pct = W.length ? Math.round((n / W.length) * 100) : 0;
+  elProgress.value = pct;
+  elProgress.max = 100;
+  elProgressText.innerHTML = 'Выучено ' + n + ' из ' + W.length;
+}
+
+function resetProgress() {
+  if (!confirm('Сбросить весь прогресс?')) return;
+  learned = new Set();
+  save();
+  current = 0;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
