@@ -1,0 +1,12 @@
+project: Armenian Learn
+domain: armenian-learn
+profile: core
+tools:
+  - cline
+workflows:
+  - propose
+  - explore
+  - apply-change
+  - update-change
+  - sync-specs
+  - archive-change

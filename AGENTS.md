@@ -15,4 +15,13 @@
 ## Память проекта
 - Текущий статус: HANDOFF.md
 - Задачи: openspec/changes/armenian-words/tasks.md
+- OpenSpec: openspec/specs/, openspec/changes/, openspec/config.yaml, .cline/skills/, .clinerules/
 - Перед началом прочитай эти два файла, после работы обнови HANDOFF.md
+
+## OpenSpec
+Для незначительных правок править `index.html` прямо. Для новых функций использовать OpenSpec:
+1. `/opsx:propose` — создать change с proposal.md и tasks.md.
+2. Согласовать с пользователем.
+3. `/opsx:apply` — реализовать задачи по одной.
+4. `/opsx:sync` — слить дельта-спеки в openspec/specs/armenian-learn/spec.md.
+5. `/opsx:archive` — перенести change в openspec/changes/archive/.
